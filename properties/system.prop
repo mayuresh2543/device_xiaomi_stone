@@ -98,6 +98,12 @@ sys.qca1530=detect
 # Performance
 arm64.memtag.process.system_server=off
 dalvik.vm.dex2oat64.enabled=true
+dalvik.vm.dex2oat-cpu-set=0,1,2,3,4,5
+dalvik.vm.background-dex2oat-cpu-set=0,1,2,3
+dalvik.vm.dex2oat-threads=4
+dalvik.vm.background-dex2oat-threads=2
+dalvik.vm.boot-dex2oat-cpu-set=0,1,2,3,4,5
+dalvik.vm.boot-dex2oat-threads=4
 dev.pm.dyn_samplingrate=1
 persist.timed.enable=true
 ro.charger.enable_suspend=1
