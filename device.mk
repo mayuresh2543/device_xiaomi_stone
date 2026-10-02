@@ -151,6 +151,15 @@ PRODUCT_PACKAGES += \
 USE_DEX2OAT_DEBUG := false
 WITH_DEXPREOPT_DEBUG_INFO := false
 
+# ART: compile the apps users hit constantly with "speed" at build time. The
+# image ships them as verify-only, so they run in the interpreter/JIT until
+# background dexopt gets a profile for them.
+PRODUCT_DEXPREOPT_SPEED_APPS += \
+    Contacts \
+    Dialer \
+    Settings \
+    TeleService
+
 # Dolby
 $(call inherit-product, hardware/dolby/dolby.mk)
 TARGET_INCLUDES_OEM_App := true
