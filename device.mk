@@ -290,7 +290,6 @@ PRODUCT_PACKAGES += \
     SimpleDeviceConfigOverlayStone \
     SystemUIOverlayStone \
     TelephonyOverlayStone \
-    UpdaterOverlayStone \
     WifiOverlayStone
 
 PRODUCT_COPY_FILES += \
