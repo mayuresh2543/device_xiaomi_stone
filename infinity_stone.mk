@@ -23,7 +23,7 @@ TARGET_EXCLUDES_AUDIOFX := true
 # Infinity-X Specific Flags
 INFINITY_BUILD_TYPE := OFFICIAL
 INFINITY_MAINTAINER := "Mayuresh"
-WITH_GAPPS := true
+WITH_GAPPS := false
 
 PRODUCT_BRAND := Redmi
 PRODUCT_DEVICE := stone
