@@ -87,8 +87,8 @@ public final class ThermalUtils {
     private SharedPreferences mSharedPrefs;
 
     protected ThermalUtils(Context context) {
-        mContext = context;
-        mSharedPrefs = PreferenceManager.getDefaultSharedPreferences(context);
+        mContext = context.getApplicationContext();
+        mSharedPrefs = PreferenceManager.getDefaultSharedPreferences(mContext);
     }
 
     public static void startService(Context context) {
