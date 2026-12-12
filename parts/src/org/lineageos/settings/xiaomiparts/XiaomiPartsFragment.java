@@ -26,6 +26,7 @@ import org.lineageos.settings.corecontrol.CoreControlActivity;
 import org.lineageos.settings.dirac.DiracActivity;
 import org.lineageos.settings.display.DcDimmingSettingsActivity;
 import org.lineageos.settings.fastcharge.FastChargeActivity;
+import org.lineageos.settings.gpumanager.GpuManagerActivity;
 import org.lineageos.settings.hbm.HBMActivity;
 import org.lineageos.settings.kernelmanager.KernelManagerActivity;
 import org.lineageos.settings.refreshrate.RefreshActivity;
@@ -47,6 +48,7 @@ public class XiaomiPartsFragment extends SettingsBasePreferenceFragment {
     private static final String KEY_THERMAL = "thermal";
     private static final String KEY_KERNEL_MANAGER = "kernel_manager";
     private static final String KEY_CORE_CONTROL = "core_control";
+    private static final String KEY_GPU_MANAGER = "gpu_manager";
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -63,6 +65,7 @@ public class XiaomiPartsFragment extends SettingsBasePreferenceFragment {
         setupPreference(KEY_THERMAL, ThermalActivity.class);
         setupPreference(KEY_KERNEL_MANAGER, KernelManagerActivity.class);
         setupPreference(KEY_CORE_CONTROL, CoreControlActivity.class);
+        setupPreference(KEY_GPU_MANAGER, GpuManagerActivity.class);
     }
 
     private void setupPreference(String key, Class<?> targetClass) {

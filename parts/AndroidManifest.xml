@@ -90,6 +90,11 @@
     	    android:exported="false" />
 
         <activity
+            android:name=".gpumanager.GpuManagerActivity"
+            android:label="@string/gpu_manager_title"
+            android:exported="false" />
+
+        <activity
             android:name=".speaker.ClearSpeakerActivity"
             android:label="@string/clear_speaker_title"
             android:exported="false" />
