@@ -41,8 +41,14 @@ public class CoreControlFragment extends SettingsBasePreferenceFragment implemen
             String key = "core_" + i;
             mCorePrefs[i] = (TwoStatePreference) findPreference(key);
             if (mCorePrefs[i] != null) {
-                mCorePrefs[i].setOnPreferenceChangeListener(this);
-                mCorePrefs[i].setChecked(isCoreOnline(i));
+                boolean hasOnlineNode = new File("/sys/devices/system/cpu/cpu" + i + "/online").exists();
+                if (!hasOnlineNode && i == 0) {
+                    mCorePrefs[i].setChecked(true);
+                    mCorePrefs[i].setEnabled(false);
+                } else {
+                    mCorePrefs[i].setOnPreferenceChangeListener(this);
+                    mCorePrefs[i].setChecked(isCoreOnline(i));
+                }
             }
         }
     }
@@ -54,7 +60,7 @@ public class CoreControlFragment extends SettingsBasePreferenceFragment implemen
         for (int i = 0; i < NUM_CORES; i++) {
             if (preference == mCorePrefs[i]) {
                 if (!requestedState && !canOffline(i)) {
-                    Toast.makeText(getContext(), "At least 2 little cores must remain online", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), R.string.core_control_min_cores_warning, Toast.LENGTH_SHORT).show();
                     return false;
                 }
                 setCoreState(i, requestedState);
@@ -65,8 +71,11 @@ public class CoreControlFragment extends SettingsBasePreferenceFragment implemen
     }
 
     private boolean isCoreOnline(int core) {
-        return new File("/sys/devices/system/cpu/cpu" + core + "/online").exists() &&
-               readFile("/sys/devices/system/cpu/cpu" + core + "/online").equals("1");
+        File onlineFile = new File("/sys/devices/system/cpu/cpu" + core + "/online");
+        if (!onlineFile.exists()) {
+            return core == 0;
+        }
+        return readFile(onlineFile.getPath()).equals("1");
     }
 
     private void setCoreState(int core, boolean online) {

@@ -203,6 +203,7 @@
     <string name="core_5">Core 5</string>
     <string name="core_6">Core 6 (Big)</string>
     <string name="core_7">Core 7 (Big)</string>
+    <string name="core_control_min_cores_warning">At least 2 little cores must remain online</string>
 
     <!-- GPU Manager -->
     <string name="gpu_manager_title">GPU Manager</string>
