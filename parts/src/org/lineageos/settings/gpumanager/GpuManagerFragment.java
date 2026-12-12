@@ -12,6 +12,7 @@ package org.lineageos.settings.gpumanager;
 
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.widget.Toast;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
@@ -60,11 +61,22 @@ public class GpuManagerFragment extends SettingsBasePreferenceFragment
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.gpu_manager_settings, rootKey);
         mGpuUtils = new GpuManagerUtils();
-        mHandler = new Handler();
+        mHandler = new Handler(Looper.getMainLooper());
         
         initializePreferences();
         loadCurrentSettings();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
         startPeriodicUpdates();
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        stopPeriodicUpdates();
     }
 
     @Override
@@ -166,8 +178,7 @@ public class GpuManagerFragment extends SettingsBasePreferenceFragment
         if (frequencies != null) {
             String[] frequencyLabels = new String[frequencies.length];
             for (int i = 0; i < frequencies.length; i++) {
-                int freqMhz = Integer.parseInt(frequencies[i]) / 1000000;
-                frequencyLabels[i] = freqMhz + " MHz";
+                frequencyLabels[i] = formatFreqMhz(frequencies[i]);
             }
             
             if (mMinFreqPreference != null) {
@@ -175,8 +186,7 @@ public class GpuManagerFragment extends SettingsBasePreferenceFragment
                 mMinFreqPreference.setEntryValues(frequencies);
                 String currentMinFreq = mGpuUtils.getCurrentMinFrequency();
                 mMinFreqPreference.setValue(currentMinFreq);
-                int minFreqMhz = Integer.parseInt(currentMinFreq) / 1000000;
-                mMinFreqPreference.setSummary(minFreqMhz + " MHz");
+                mMinFreqPreference.setSummary(formatFreqMhz(currentMinFreq));
             }
             
             if (mMaxFreqPreference != null) {
@@ -184,8 +194,7 @@ public class GpuManagerFragment extends SettingsBasePreferenceFragment
                 mMaxFreqPreference.setEntryValues(frequencies);
                 String currentMaxFreq = mGpuUtils.getCurrentMaxFrequency();
                 mMaxFreqPreference.setValue(currentMaxFreq);
-                int maxFreqMhz = Integer.parseInt(currentMaxFreq) / 1000000;
-                mMaxFreqPreference.setSummary(maxFreqMhz + " MHz");
+                mMaxFreqPreference.setSummary(formatFreqMhz(currentMaxFreq));
             }
         }
     }
@@ -209,14 +218,17 @@ public class GpuManagerFragment extends SettingsBasePreferenceFragment
     }
 
     private void updateDynamicInfo() {
+        if (!isAdded()) {
+            return;
+        }
         // Update current frequency
         if (mCurrentFreqPreference != null) {
             String currentFreq = mGpuUtils.getCurrentFrequency();
-            if (!currentFreq.equals("0")) {
-                int freqMhz = Integer.parseInt(currentFreq) / 1000000;
-                mCurrentFreqPreference.setSummary(freqMhz + " MHz");
+            long freqHz = parseLongOrDefault(currentFreq, 0L);
+            if (freqHz > 0L) {
+                mCurrentFreqPreference.setSummary((freqHz / 1000000L) + " MHz");
             } else {
-                mCurrentFreqPreference.setSummary("Unknown");
+                mCurrentFreqPreference.setSummary(R.string.gpu_unknown);
             }
         }
         
@@ -232,7 +244,7 @@ public class GpuManagerFragment extends SettingsBasePreferenceFragment
             if (!temperature.equals("0")) {
                 mGpuTemperaturePreference.setSummary(temperature + "°C");
             } else {
-                mGpuTemperaturePreference.setSummary("Unknown");
+                mGpuTemperaturePreference.setSummary(R.string.gpu_unknown);
             }
         }
         
@@ -244,11 +256,14 @@ public class GpuManagerFragment extends SettingsBasePreferenceFragment
     }
 
     private void startPeriodicUpdates() {
+        stopPeriodicUpdates();
         mUpdateRunnable = new Runnable() {
             @Override
             public void run() {
                 updateDynamicInfo();
-                mHandler.postDelayed(this, 2000); // Update every 2 seconds
+                if (mHandler != null) {
+                    mHandler.postDelayed(this, 2000); // Update every 2 seconds
+                }
             }
         };
         mHandler.post(mUpdateRunnable);
@@ -270,9 +285,18 @@ public class GpuManagerFragment extends SettingsBasePreferenceFragment
             return true;
         } else if (KEY_GPU_MIN_FREQ.equals(key) || KEY_GPU_MAX_FREQ.equals(key)) {
             String value = (String) newValue;
-            int freqMhz = Integer.parseInt(value) / 1000000;
-            preference.setSummary(freqMhz + " MHz");
+            preference.setSummary(formatFreqMhz(value));
             return true;
+        } else if (KEY_GPU_FORCE_CLK_ON.equals(key)) {
+            return mGpuUtils.setForceClkOn((Boolean) newValue);
+        } else if (KEY_GPU_FORCE_BUS_ON.equals(key)) {
+            return mGpuUtils.setForceBusOn((Boolean) newValue);
+        } else if (KEY_GPU_FORCE_RAIL_ON.equals(key)) {
+            return mGpuUtils.setForceRailOn((Boolean) newValue);
+        } else if (KEY_GPU_FORCE_NO_NAP.equals(key)) {
+            return mGpuUtils.setForceNoNap((Boolean) newValue);
+        } else if (KEY_GPU_BUS_SPLIT.equals(key)) {
+            return mGpuUtils.setBusSplit((Boolean) newValue);
         }
         
         return true;
@@ -280,17 +304,48 @@ public class GpuManagerFragment extends SettingsBasePreferenceFragment
 
     private void applySettings() {
         // Apply governor
-        if (mGovernorPreference != null) {
+        if (mGovernorPreference != null && mGovernorPreference.getValue() != null) {
             String governor = mGovernorPreference.getValue();
             mGpuUtils.setGovernor(governor);
         }
         
         // Apply frequencies
+        boolean maxAdjusted = false;
         if (mMinFreqPreference != null && mMaxFreqPreference != null) {
-            mGpuUtils.setFrequencyRange(mMinFreqPreference.getValue(), mMaxFreqPreference.getValue());
+            String minFreq = mMinFreqPreference.getValue();
+            String maxFreq = mMaxFreqPreference.getValue();
+            if (minFreq != null && maxFreq != null) {
+                long minVal = parseLongOrDefault(minFreq, -1L);
+                long maxVal = parseLongOrDefault(maxFreq, -1L);
+                if (minVal >= 0 && maxVal >= 0 && minVal > maxVal) {
+                    maxFreq = minFreq;
+                    mMaxFreqPreference.setValue(maxFreq);
+                    mMaxFreqPreference.setSummary(formatFreqMhz(maxFreq));
+                    maxAdjusted = true;
+                }
+                mGpuUtils.setFrequencyRange(minFreq, maxFreq);
+            }
         }
         
-        Toast.makeText(getContext(), R.string.settings_applied, Toast.LENGTH_SHORT).show();
+        Toast.makeText(getContext(),
+                maxAdjusted ? R.string.gpu_max_freq_adjusted : R.string.settings_applied,
+                Toast.LENGTH_SHORT).show();
+    }
+
+    private String formatFreqMhz(String freqHz) {
+        long val = parseLongOrDefault(freqHz, -1L);
+        return val >= 0L ? (val / 1000000L) + " MHz" : getString(R.string.gpu_unknown);
+    }
+
+    private long parseLongOrDefault(String value, long defaultValue) {
+        if (value == null || value.isEmpty()) {
+            return defaultValue;
+        }
+        try {
+            return Long.parseLong(value.trim());
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
     }
 
     private void resetSettings() {

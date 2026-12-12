@@ -238,6 +238,10 @@
     <string name="gpu_settings_category">GPU Settings</string>
     <string name="gpu_advanced_category">Advanced Settings</string>
     <string name="gpu_info_summary">Manage GPU frequency scaling and power settings. Changes may affect performance and battery life.</string>
+    <string name="gpu_apply_settings_summary">Apply current GPU settings</string>
+    <string name="gpu_reset_settings_summary">Reset all GPU settings to default values</string>
+    <string name="gpu_unknown">Unknown</string>
+    <string name="gpu_max_freq_adjusted">Settings applied; maximum frequency adjusted to match minimum</string>
 
     <!-- Xiaomi Parts Credits -->
     <string name="parts_credits_footer">Special thanks to KamiKaonashi for developing these features.</string>
