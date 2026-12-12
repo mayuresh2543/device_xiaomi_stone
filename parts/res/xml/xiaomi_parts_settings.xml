@@ -88,6 +88,12 @@
             android:summary="@string/kernel_manager_summary"
             android:icon="@drawable/ic_kernel_manager" />
 
+        <Preference
+            android:key="core_control"
+            android:title="@string/core_control_title"
+            android:summary="@string/core_control_summary"
+            android:icon="@drawable/ic_cpu" />
+
     </PreferenceCategory>
 
     <com.android.settingslib.widget.FooterPreference
