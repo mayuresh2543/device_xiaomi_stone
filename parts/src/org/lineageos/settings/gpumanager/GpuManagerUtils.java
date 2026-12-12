@@ -61,6 +61,9 @@ public class GpuManagerUtils {
     public String[] getAvailableFrequencies() {
         try {
             String frequencies = readFile(GPU_BASE_PATH + GPU_AVAILABLE_FREQUENCIES);
+            if (frequencies == null || frequencies.trim().isEmpty()) {
+                return null;
+            }
             return frequencies.trim().split("\\s+");
         } catch (Exception e) {
             return null;
@@ -181,51 +184,76 @@ public class GpuManagerUtils {
     }
 
     public void setFrequencyRange(String minFreq, String maxFreq) {
+        if (minFreq == null || maxFreq == null) {
+            return;
+        }
+        long newMin;
+        long currentMax;
         try {
-            writeFile(GPU_BASE_PATH + GPU_MIN_FREQ, minFreq);
-            writeFile(GPU_BASE_PATH + GPU_MAX_FREQ, maxFreq);
+            newMin = Long.parseLong(minFreq.trim());
+        } catch (Exception e) {
+            newMin = -1;
+        }
+        try {
+            currentMax = Long.parseLong(getCurrentMaxFrequency().trim());
+        } catch (Exception e) {
+            currentMax = -1;
+        }
+        try {
+            if (newMin > 0 && currentMax > 0 && newMin > currentMax) {
+                writeFile(GPU_BASE_PATH + GPU_MAX_FREQ, maxFreq);
+                writeFile(GPU_BASE_PATH + GPU_MIN_FREQ, minFreq);
+            } else {
+                writeFile(GPU_BASE_PATH + GPU_MIN_FREQ, minFreq);
+                writeFile(GPU_BASE_PATH + GPU_MAX_FREQ, maxFreq);
+            }
         } catch (Exception e) {
             // Ignore errors
         }
     }
 
-    public void setForceClkOn(boolean enabled) {
+    public boolean setForceClkOn(boolean enabled) {
         try {
             writeFile(GPU_BASE_PATH + GPU_FORCE_CLK_ON, enabled ? "1" : "0");
+            return true;
         } catch (Exception e) {
-            // Ignore errors
+            return false;
         }
     }
 
-    public void setForceBusOn(boolean enabled) {
+    public boolean setForceBusOn(boolean enabled) {
         try {
             writeFile(GPU_BASE_PATH + GPU_FORCE_BUS_ON, enabled ? "1" : "0");
+            return true;
         } catch (Exception e) {
-            // Ignore errors
+            return false;
         }
     }
 
-    public void setForceRailOn(boolean enabled) {
+    public boolean setForceRailOn(boolean enabled) {
         try {
             writeFile(GPU_BASE_PATH + GPU_FORCE_RAIL_ON, enabled ? "1" : "0");
+            return true;
         } catch (Exception e) {
-            // Ignore errors
+            return false;
         }
     }
 
-    public void setForceNoNap(boolean enabled) {
+    public boolean setForceNoNap(boolean enabled) {
         try {
             writeFile(GPU_BASE_PATH + GPU_FORCE_NO_NAP, enabled ? "1" : "0");
+            return true;
         } catch (Exception e) {
-            // Ignore errors
+            return false;
         }
     }
 
-    public void setBusSplit(boolean enabled) {
+    public boolean setBusSplit(boolean enabled) {
         try {
             writeFile(GPU_BASE_PATH + GPU_BUS_SPLIT, enabled ? "1" : "0");
+            return true;
         } catch (Exception e) {
-            // Ignore errors
+            return false;
         }
     }
 
