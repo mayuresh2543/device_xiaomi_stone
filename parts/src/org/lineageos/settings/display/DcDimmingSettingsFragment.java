@@ -25,8 +25,8 @@ import android.content.BroadcastReceiver;
 import android.content.IntentFilter;
 import androidx.preference.Preference;
 import androidx.preference.Preference.OnPreferenceChangeListener;
-import androidx.preference.PreferenceFragment;
-import android.preference.PreferenceManager;
+import com.android.settingslib.widget.SettingsBasePreferenceFragment;
+import androidx.preference.PreferenceManager;
 
 import androidx.preference.TwoStatePreference;
 import android.provider.Settings;
@@ -36,7 +36,7 @@ import org.lineageos.settings.utils.FileUtils;
 
 import java.io.File;
 
-public class DcDimmingSettingsFragment extends PreferenceFragment implements
+public class DcDimmingSettingsFragment extends SettingsBasePreferenceFragment implements
         OnPreferenceChangeListener {
 
     private TwoStatePreference mDcDimmingPreference;

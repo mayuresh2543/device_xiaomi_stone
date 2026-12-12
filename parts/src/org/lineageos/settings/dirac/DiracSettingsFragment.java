@@ -22,8 +22,8 @@ import android.util.Log;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.Preference.OnPreferenceChangeListener;
+import androidx.preference.TwoStatePreference;
 import com.android.settingslib.widget.SettingsBasePreferenceFragment;
-import androidx.preference.SwitchPreference;
 
 import com.android.settingslib.widget.MainSwitchPreference;
 
@@ -43,7 +43,7 @@ public class DiracSettingsFragment extends SettingsBasePreferenceFragment implem
 
     private ListPreference mHeadsetType;
     private ListPreference mPreset;
-    private SwitchPreference mHifi;
+    private TwoStatePreference mHifi;
     private ListPreference mScenes;
     private DiracUtils mDiracUtils;
 
@@ -68,7 +68,7 @@ public class DiracSettingsFragment extends SettingsBasePreferenceFragment implem
         mPreset = (ListPreference) findPreference(PREF_PRESET);
         mPreset.setOnPreferenceChangeListener(this);
 
-        mHifi = (SwitchPreference) findPreference(PREF_HIFI);
+        mHifi = (TwoStatePreference) findPreference(PREF_HIFI);
         mHifi.setOnPreferenceChangeListener(this);
 
         boolean hifiEnable = mDiracUtils != null ? mDiracUtils.getHifiMode() : false;
