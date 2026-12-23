@@ -84,9 +84,9 @@ on boot
     chown root system /sys/kernel/dload/dload_mode
     chmod 0660 /sys/kernel/dload/dload_mode
 
-    # set the io-scheduler to kyber on all mq support devices
-    write /sys/block/sda/queue/scheduler kyber
-    write /sys/block/sdb/queue/scheduler kyber
+    # set the io-scheduler to mq-deadline on all mq support devices
+    write /sys/block/sda/queue/scheduler mq-deadline
+    write /sys/block/sdb/queue/scheduler mq-deadline
 
 on post-fs-data
     # Create directory used for dump collection
